@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+<title>🎧 Funk Player • Easy & Cool for Everyone</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron&family=Rubik:wght@400;700&display=swap" rel="stylesheet" />
+<style>
+  /* Reset */
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    margin: 0; padding: 1rem;
+    background: radial-gradient(circle, #031d36, #01111c 90%);
+    font-family: 'Rubik', sans-serif;
+    color: #00ffff;
+    display: flex; justify-content: center; align-items: center; min-height: 100vh;
+    flex-direction: column;
+    user-select: none;
+  }
+  h1 {
+    font-family: 'Orbitron', monospace;
+    font-weight: 900;
+    font-size: 2.8rem;
+    margin-bottom: 1rem;
+    text-align: center;
+    color: #00fff7;
+    text-shadow:
+      0 0 15px #00faff,
+      0 0 35px #00faffbb,
+      0 0 70px #00faffee;
+    letter-spacing: 3px;
+  }
+  .container {
+    background: rgba(0, 255, 255, 0.15);
+    backdrop-filter: blur(20px);
+    border: 3px solid #00faff;
+    border-radius: 25px;
+    max-width: 460px;
+    width: 100%;
+    padding: 2rem 2.5rem;
+    box-shadow:
+      0 0 40px #00faffcc,
+      inset 0 0 75px #00faffcc;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  audio {
+    width: 100%;
+    border-radius: 27px;
+    box-shadow: 0 0 40px #00faff inset;
+    margin-bottom: 2.5rem;
+    cursor: pointer;
+    outline:none;
+  }
+  label {
+    font-weight: 700;
+    margin-bottom: .7rem;
+    font-size: 1.2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #aef9f9;
+    user-select: none;
+  }
+  label span.help {
+    background: #00faff88;
+    border-radius: 50%;
+    padding: 4px 9px;
+    font-weight: 900;
+    cursor: help;
+    user-select: none;
+    font-size: 1.1rem;
+    line-height: 1;
+    transition: transform 0.2s ease;
+  }
+  label span.help:hover {
+    transform: scale(1.5);
+  }
+  input[type="range"] {
+    width: 100%;
+    -webkit-appearance: none;
+    height: 20px;
+    border-radius: 20px;
+    background: #00495f;
+    box-shadow: inset 0 0 75px #00faffcc;
+    margin-bottom: 2.5rem;
+    cursor: pointer;
+    transition: box-shadow 0.3s ease;
+  }
+  input[type="range"]:hover {
+    box-shadow: inset 0 0 90px #33ffffdd;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    height: 35px;
+    width: 35px;
+    border-radius: 50%;
+    background: #00fff7;
+    border: 4px solid #004d6d;
+    cursor: pointer;
+    margin-top: -8px;
+    box-shadow: 0 0 38px #00fff7cc;
+    filter: drop-shadow(0 0 10px #00fff7bb);
+    transition: background 0.3s ease;
+  }
+  input[type="range"]::-webkit-slider-thumb:hover {
+    background: #33ffffdd;
+    box-shadow: 0 0 55px #33ffffee;
+    filter: drop-shadow(0 0 23px #33ffffee);
+  }
+  input[type="file"] {
+    border-radius: 16px;
+    padding: 14px 12px;
+    background: #00597a;
+    color: #00f9ff;
+    font-size: 1.1rem;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+    margin-bottom: 2.5rem;
+    box-shadow: 0 0 20px #00f9ffaa;
+    user-select: none;
+    transition: background 0.3s ease, box-shadow 0.3s ease;
+  }
+  input[type="file"]:hover, input[type="file"]:focus {
+    background: #008dbf;
+    box-shadow: 0 0 40px #00ffffdd;
+    outline: none;
+  }
+  ul.playlist {
+    list-style: none;
+    max-height: 200px;
+    overflow-y: auto;
+    border-top: 2px solid #00fffacc;
+    border-radius: 22px;
+    padding-left: 0;
+    box-shadow: inset 0 16px 22px -16px #00fffaaa;
+    font-family: 'Orbitron', monospace;
+  }
+  ul.playlist li {
+    padding: 18px 22px;
+    cursor: pointer;
+    font-size: 1.05rem;
+    border-bottom: 1px solid #008a96aa;
+    color: #00e9e9;
+    text-shadow: 0 0 8px #00ffffcc;
+    transition: background 0.3s ease, color 0.3s ease;
+    user-select: none;
+  }
+  ul.playlist li.active {
+    background: #00fffacc;
+    color: #003940;
+    font-weight: 900;
+    box-shadow: 0 0 29px #00ffffcc;
+  }
+  ul.playlist li:hover {
+    background: #008f9633;
+    color: #33fff3;
+    box-shadow: 0 0 15px #33faffbb;
+  }
+  #infoBox {
+    margin-top: 1.75rem;
+    font-family: 'Orbitron', monospace;
+    color: #00ffffcc;
+    text-align: center;
+    font-weight: 700;
+    font-size: 1rem;
+    padding: 12px 18px;
+    border-radius: 20px;
+    box-shadow: inset 0 0 18px #00fffacc;
+    user-select: none;
+    transition: background-color 0.4s ease, color 0.4s ease;
+  }
+  #bassValue, #volumeValue {
+    font-weight: 900;
+    font-size: 1.3rem;
+    letter-spacing: 0.5px;
+    color: #00f9ff;
+  }
+  .slider-labels {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  #visualizer {
+    margin-top: 2rem;
+    height: 110px;
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    filter: drop-shadow(0 0 25px #00faffcc);
+  }
+  .bar {
+    flex: 1 1 0px;
+    background: linear-gradient(180deg, #00ffffcc 0%, #00807d 100%);
+    border-radius: 18px 18px 0 0;
+    animation-timing-function: cubic-bezier(0.3,0,0,1);
+    box-shadow:
+      0 0 14px #00e9ecaa,
+      inset 0 0 10px #00e9ecaa;
+    transition: background 0.5s ease;
+  }
+</style>
+</head>
+<body>
+  <h1>🎧 Funk Player for Every Man</h1>
+  <div class="container" role="main" aria-label="Funk music player interface">
+    <audio id="audioPlayer" controls tabindex="0" aria-label="Audio player"></audio>
+
+    <div class="slider-labels">
+      <label for="bassGain">Bass Boost (150Hz):
+        <span id="bassValue" aria-live="polite" aria-atomic="true">6.00 dB</span>
+      </label>
+    </div>
+    <input type="range" id="bassGain" min="0" max="25" step="0.05" value="6" aria-valuemin="0" aria-valuemax="25" aria-valuenow="6" aria-label="Bass boost control" />
+
+    <div class="slider-labels">
+      <label for="volumeGain">Volume Multiplier:
+        <span id="volumeValue" aria-live="polite" aria-atomic="true">1.00x</span>
+      </label>
+    </div>
+    <input type="range" id="volumeGain" min="1" max="30" step="0.01" value="1" aria-valuemin="1" aria-valuemax="30" aria-valuenow="1" aria-label="Volume multiplier control" />
+
+    <label for="uploadInput" tabindex="0" aria-describedby="uploadDesc" aria-label="Upload audio file">Upload Your Funk Track:</label>
+    <input type="file" id="uploadInput" accept="audio/*" aria-describedby="uploadDesc" aria-label="Upload audio file input" />
+    <div id="uploadDesc" hidden>Choose a local audio file to play with enhanced bass and volume.</div>
+
+    <ul id="playlist" class="playlist" aria-label="Funk Playlist" role="listbox" tabindex="0">
+      <li class="active" role="option" aria-selected="true" data-src="https://p.scdn.co/mp3-preview/fa393322a5bfa6134ac209b4f11ba1da4621d84d?cid=774b29d4f13844c495f206cafdad9c86" tabindex="-1">Jamiroquai - Cosmic Girl</li>
+      <li role="option" aria-selected="false" data-src="https://p.scdn.co/mp3-preview/1f9e2792f59ae3a474a73661df5c96fafa171216?cid=774b29d4f13844c495f206cafdad9c86" tabindex="-1">Earth, Wind & Fire - September</li>
+      <li role="option" aria-selected="false" data-src="https://p.scdn.co/mp3-preview/cde2213105f5f94702ab6c7418d303a1caba2133?cid=774b29d4f13844c495f206cafdad9c86" tabindex="-1">Bruno Mars - Uptown Funk</li>
+      <li role="option" aria-selected="false" data-src="https://p.scdn.co/mp3-preview/84d87d7f1531e42f8295fc66d3e460ba91da9761?cid=774b29d4f13844c495f206cafdad9c86" tabindex="-1">Prince - Kiss</li>
+      <li role="option" aria-selected="false" data-src="https://p.scdn.co/mp3-preview/fc20de6f81eac7a3f2b5f7bcf28ea830f61489a4?cid=774b29d4f13844c495f206cafdad9c86" tabindex="-1">Stevie Wonder - Superstition</li>
+    </ul>
+
+    <div id="visualizer" aria-hidden="true"></div>
+
+    <div id="botStatus" role="status" aria-live="polite" style="margin-top: 18px; font-family: monospace; font-size: 1.05rem; text-align: center; color: #00faffcc;">
+      AI Volume Control: Waiting for you to start the party...
+    </div>
+  </div>
+
+<script>
+  const audioPlayer = document.getElementById('audioPlayer');
+  const bassGainSlider = document.getElementById('bassGain');
+  const volumeGainSlider = document.getElementById('volumeGain');
+  const bassValueLabel = document.getElementById('bassValue');
+  const volumeValueLabel = document.getElementById('volumeValue');
+  const playlist = document.getElementById('playlist');
+  const uploadInput = document.getElementById('uploadInput');
+  const visualizerContainer = document.getElementById('visualizer');
+  const botStatus = document.getElementById('botStatus');
+
+  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  const source = audioCtx.createMediaElementSource(audioPlayer);
+  
+  const bassNode = audioCtx.createBiquadFilter();
+  bassNode.type = 'lowshelf';
+  bassNode.frequency.setValueAtTime(150, audioCtx.currentTime);
+  bassNode.gain.setValueAtTime(+bassGainSlider.value, audioCtx.currentTime);
+
+  const gainNode = audioCtx.createGain();
+  gainNode.gain.setValueAtTime(+volumeGainSlider.value, audioCtx.currentTime);
+
+  source.connect(bassNode);
+  bassNode.connect(gainNode);
+  gainNode.connect(audioCtx.destination);
+
+  bassGainSlider.oninput = () => {
+    bassNode.gain.setValueAtTime(+bassGainSlider.value, audioCtx.currentTime);
+    bassValueLabel.textContent = bassGainSlider.value.toFixed(2) + ' dB';
+  };
+
+  volumeGainSlider.oninput = () => {
+    gainNode.gain.setValueAtTime(+volumeGainSlider.value, audioCtx.currentTime);
+    volumeValueLabel.textContent = volumeGainSlider.value.toFixed(2) + 'x';
+  };
+
+  let currentIndex = 0;
+  function setActiveSong(index) {
+    [...playlist.children].forEach((li, i) => {
+      li.classList.toggle('active', i === index);
+      li.setAttribute('aria-selected', i === index?"true":"false");
+      li.setAttribute('tabindex', i === index?"0":"-1");
+    });
+    currentIndex = index;
+    audioPlayer.src = playlist.children[index].getAttribute('data-src');
+    audioPlayer.play();
+    audioCtx.resume();
+    botStatus.textContent = "AI Volume Control: Playing " + playlist.children[index].textContent;
+  }
+
+  playlist.addEventListener('click', e => {
+    if (e.target.tagName === 'LI') {
+      setActiveSong([...playlist.children].indexOf(e.target));
+    }
+  });
+
+  // keyboard navigation for playlist
+  playlist.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      let nextIndex = currentIndex + (e.key === 'ArrowDown' ? 1 : -1);
+      if(nextIndex < 0) nextIndex = playlist.children.length -1;
+      if(nextIndex >= playlist.children.length) nextIndex = 0;
+      playlist.children[nextIndex].focus();
+      setActiveSong(nextIndex);
+    }
+  });
+
+  setActiveSong(currentIndex);
+
+  uploadInput.addEventListener('change', () => {
+    const files = uploadInput.files;
+    if(files.length === 0) return;
+    const url = URL.createObjectURL(files[0]);
+    audioPlayer.src = url;
+    audioPlayer.play();
+    audioCtx.resume();
+    [...playlist.children].forEach(li => li.classList.remove('active'));
+    botStatus.textContent = "AI Volume Control: Playing Uploaded Track";
+  });
+
+  // ANALYSER node for a high-res spectrum visualizer
+  const analyser = audioCtx.createAnalyser();
+  analyser.fftSize = 512;
+  gainNode.connect(analyser);
+  const bufferLength = analyser.frequencyBinCount;
+  const dataArray = new Uint8Array(bufferLength);
+
+  // Create multiple bars for detailed visualizer
+  visualizerContainer.innerHTML = "";
+  for(let i=0; i < 32; i++){
+    const bar = document.createElement('div');
+    bar.classList.add('bar');
+    visualizerContainer.appendChild(bar);
+  }
+  const bars = document.querySelectorAll('.bar');
+
+  function animateVisualizer(){
+    requestAnimationFrame(animateVisualizer);
+    analyser.getByteFrequencyData(dataArray);
+    bars.forEach((bar, i) => {
+      // Average several data points for smoothness
+      let avg = 0;
+      for(let j=0; j<4; j++){
+        avg += dataArray[i*4 + j] || 0;
+      }
+      avg /= 4;
+      const height = Math.max(25, (avg / 255) * 95);
+      bar.style.height = height + "px";
+      bar.style.background = `hsl(${180 - avg * 0.7}, 100%, 65%)`;
+      bar.style.boxShadow = `0 0 20px hsl(${180 - avg * 0.7}, 100%, 65%)`;
+      bar.style.opacity = 0.6 + (avg/255)*0.6;
+    });
+  }
+  animateVisualizer();
+</script>
+</body>
+</html>
